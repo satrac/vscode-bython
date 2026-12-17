@@ -1,0 +1,175 @@
+{
+  "name": "bython",
+  "displayName": "Bython Syntax Highlighting",
+  "description": "Syntax highlighting, language configuration, and basedpyright-backed LSP support for Bython brace-syntax .by files.",
+  "version": "0.2.0",
+  "publisher": "justaperlhacker",
+  "author": {
+    "name": "justaperlhacker"
+  },
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "bython",
+    "python",
+    "syntax",
+    "highlighting",
+    "braces",
+    "language",
+    "basedpyright"
+  ],
+  "main": "./extension.js",
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "bython",
+        "aliases": [
+          "Bython",
+          "bython"
+        ],
+        "extensions": [
+          ".by"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "bython",
+        "scopeName": "source.bython",
+        "path": "./syntaxes/bython.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "Bython",
+      "properties": {
+        "bython.lsp.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable the Bython LSP proxy backed by basedpyright."
+        },
+        "bython.lsp.pythonPath": {
+          "type": "string",
+          "default": "python3",
+          "description": "Python interpreter used to run the Bython LSP proxy."
+        },
+        "bython.lsp.serverScript": {
+          "type": "string",
+          "default": "~/shared/dev/bython-lsp/bython_lsp.py",
+          "description": "Path to the Bython LSP proxy entry script."
+        },
+        "bython.lsp.basedpyrightPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional path to basedpyright-langserver. Leave empty to auto-detect it (PATH, Mason, or BYTHON_BASEDPYRIGHT)."
+        },
+        "bython.lsp.includePython": {
+          "type": "boolean",
+          "default": false,
+          "description": "Also use the Bython LSP proxy (basedpyright) for ordinary Python (.py) files. Disable Pylance for the workspace (python.languageServer = None) to avoid duplicate diagnostics."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[bython]": {
+        "editor.tabSize": 4,
+        "editor.insertSpaces": true
+      }
+    },
+    "commands": [
+      {
+        "command": "bython.restartServer",
+        "title": "Bython: Restart Language Server"
+      },
+      {
+        "command": "bython.debugCurrentFile",
+        "title": "Bython: Debug Current File"
+      }
+    ],
+    "breakpoints": [
+      {
+        "language": "bython"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "bython",
+        "label": "Bython (debugpy)",
+        "languages": [
+          "bython"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "required": [
+              "program"
+            ],
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "Path to the .by script (or .py script) to debug.",
+                "default": "${file}"
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "default": []
+              },
+              "cwd": {
+                "type": "string",
+                "default": "${workspaceFolder}"
+              },
+              "justMyCode": {
+                "type": "boolean",
+                "default": true
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "bython",
+            "request": "launch",
+            "name": "Debug Bython File",
+            "program": "${file}",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "justMyCode": true
+          }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "Bython: Debug File",
+            "description": "Launch a .by file through the Bython debug runner",
+            "body": {
+              "type": "bython",
+              "request": "launch",
+              "name": "Debug Bython File",
+              "program": "^\"\\${file}\"",
+              "args": [],
+              "cwd": "^\"\\${workspaceFolder}\"",
+              "justMyCode": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "activationEvents": [
+    "onLanguage:bython",
+    "onCommand:bython.restartServer",
+    "onCommand:bython.debugCurrentFile",
+    "onDebugResolve:bython",
+    "onDebugInitialConfigurations",
+    "workspaceContains:**/*.by"
+  ]
+}
